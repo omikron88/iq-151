@@ -97,6 +97,7 @@ public class JIQ151 extends javax.swing.JFrame {
         jCheckBoxSpeed4.setSelected(false);
         jCheckBoxSpeed5.setSelected(false);
         m.setSpeed(2);
+        initSpeedExtras();
         
         if(utils.Config.sdrom){
             addLEDbar();
@@ -1177,6 +1178,82 @@ public class JIQ151 extends javax.swing.JFrame {
             }
         }
     }//GEN-LAST:event_jFloppyButton2ActionPerformed
+
+    // ---- rychlost: INT podle rychlosti + klavesove zkratky -------------
+    //
+    // Polozka menu a zkratky jsou pridavany rucne (mimo bloky //GEN-BEGIN),
+    // aby nebylo nutne menit JIQ151.form a rozejit se s NetBeans.
+
+    private static final int[] SPEED_STEPS = {1, 2, 4, 8, 20, 80};   // 0,5x 1x 2x 4x 10x 40x
+    private final javax.swing.JCheckBoxMenuItem jCheckBoxSpeedInt = new javax.swing.JCheckBoxMenuItem();
+
+    private void initSpeedExtras() {
+        jMenu3.addSeparator();
+        jCheckBoxSpeedInt.setText("INT 50 Hz zrychlovat s emulací");
+        jCheckBoxSpeedInt.setToolTipText("Zapnuto: přerušení INT 6 běží v emulovaném čase, takže se se Speed zrychlí i hry časované přes INT. Vypnuto: INT chodí v reálném čase (50 Hz).");
+        jCheckBoxSpeedInt.setSelected(utils.Config.speedScalesInt);
+        m.setIntScaled(utils.Config.speedScalesInt);
+        jCheckBoxSpeedInt.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                utils.Config.speedScalesInt = jCheckBoxSpeedInt.isSelected();
+                m.setIntScaled(utils.Config.speedScalesInt);
+                utils.Config.SaveConfig();
+            }
+        });
+        jMenu3.add(jCheckBoxSpeedInt);
+
+        // Alt+PgUp / Alt+PgDown / Alt+Home - zmena rychlosti; klavesy se nepredavaji emulovanemu stroji
+        final java.util.Set<Integer> consumed = new java.util.HashSet<Integer>();
+        java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(new java.awt.KeyEventDispatcher() {
+            @Override
+            public boolean dispatchKeyEvent(java.awt.event.KeyEvent e) {
+                if (!JIQ151.this.isActive()) {
+                    return false;
+                }
+                int kc = e.getKeyCode();
+                if (e.getID() == java.awt.event.KeyEvent.KEY_PRESSED && e.isAltDown()
+                        && (kc == java.awt.event.KeyEvent.VK_PAGE_UP
+                        || kc == java.awt.event.KeyEvent.VK_PAGE_DOWN
+                        || kc == java.awt.event.KeyEvent.VK_HOME)) {
+                    consumed.add(kc);
+                    int idx = speedIndex();
+                    if (kc == java.awt.event.KeyEvent.VK_PAGE_UP) {
+                        idx++;
+                    } else if (kc == java.awt.event.KeyEvent.VK_PAGE_DOWN) {
+                        idx--;
+                    } else {
+                        idx = 1;
+                    }
+                    applySpeedIndex(idx);
+                    return true;
+                }
+                if (e.getID() == java.awt.event.KeyEvent.KEY_RELEASED && consumed.remove(kc)) {
+                    return true;
+                }
+                return false;
+            }
+        });
+    }
+
+    private int speedIndex() {
+        int s = m.getSpeed();
+        for (int i = 0; i < SPEED_STEPS.length; i++) {
+            if (SPEED_STEPS[i] == s) {
+                return i;
+            }
+        }
+        return 1;
+    }
+
+    private void applySpeedIndex(int idx) {
+        idx = Math.max(0, Math.min(SPEED_STEPS.length - 1, idx));
+        SpeedAllDisable();
+        javax.swing.JCheckBoxMenuItem[] items = {jCheckBoxSpeed05, jCheckBoxspeed1, jCheckBoxSpeed2,
+            jCheckBoxSpeed3, jCheckBoxSpeed4, jCheckBoxSpeed5};
+        items[idx].setSelected(true);
+        m.setSpeed(SPEED_STEPS[idx]);
+    }
 
     private void SpeedAllDisable(){
         jCheckBoxSpeed05.setSelected(false);
