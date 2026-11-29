@@ -86,6 +86,8 @@ public class Iq extends Thread
     public boolean bAutoRunAfterReset;
     
     int nSpeed=2;
+    private volatile boolean bIntScaled=false;
+    private int nIntAcc=0;
     
     public Iq() {                
         img = new BufferedImage(sirka, vyska, BufferedImage.TYPE_BYTE_BINARY);
@@ -144,6 +146,17 @@ public class Iq extends Thread
         frame=inJIQ;
     }
      
+    public int getSpeed(){
+     return nSpeed;
+    }
+
+    /** true = INT 6 (50 Hz) chodi v emulovanem case, tedy se Speed zrychluje i on;
+     *  false = INT 6 chodi v realnem case (jednou za 20 ms tick). */
+    public void setIntScaled(boolean b){
+     bIntScaled=b;
+     nIntAcc=0;
+    }
+
     public void setSpeed(int inSpeed){
      nSpeed=inSpeed;
     }
@@ -332,8 +345,19 @@ public class Iq extends Thread
              snd.setDataReady();
             }
         
-        ic.assertInt(6);
+        final boolean intScaled = bIntScaled;
+        if (!intScaled) {
+            ic.assertInt(6);
+        }
        for (int rychl = 0; rychl < nSpeed; rychl++) { 
+        if (intScaled) {
+            // jedno INT na 2 pruchody (1x = nSpeed 2 = beze zmeny oproti realnemu casu)
+            if (nIntAcc <= 0) {
+                ic.assertInt(6);
+                nIntAcc += 2;
+            }
+            nIntAcc--;
+        }
         for (int t = 0; t < 20; t++) {               // half period of 1kHz
             if (!paused) {
                 cpu.execute(clk.getTstates() + 1024); // is 1024 of 2MHz Tstates

@@ -69,6 +69,8 @@ public class Config {
     
     public static boolean smartkeyboard = false;
 
+    public static boolean speedScalesInt = false;
+
     public static String getMyPath() {
         String retVal = "";
         retVal = JIQ151.class.getProtectionDomain().getCodeSource().getLocation().getPath();
@@ -128,6 +130,7 @@ public class Config {
         prop.setProperty("BDISC2", String.valueOf(bDisc2));
         
         prop.setProperty("SMARTKBD", String.valueOf(smartkeyboard));
+        prop.setProperty("SPEEDINT", String.valueOf(speedScalesInt));
         
 
         String fileName = getMyPath() + "JIQ151.config";
@@ -233,5 +236,6 @@ public class Config {
         bFlop1Inserted=parseBooleanSafe(prop.getProperty("FLOP1INSERTED"), false);
         bFlop2Inserted=parseBooleanSafe(prop.getProperty("FLOP2INSERTED"), false);
         smartkeyboard=parseBooleanSafe(prop.getProperty("SMARTKBD"), false);        
+        speedScalesInt=parseBooleanSafe(prop.getProperty("SPEEDINT"), false);
     }
 }
